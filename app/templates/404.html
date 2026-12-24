@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="not-found"><div class="empty-icon">?</div><h1>Link not found</h1><p>This short link may have expired or never existed.</p><a class="back-button" href="{{ url_for('main.index') }}">Back to LinkLite →</a></section>
+{% endblock %}

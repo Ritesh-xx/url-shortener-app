@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="eyebrow"><span class="spark">✦</span> YOUR LINKS, UNDER CONTROL</div>
+  <h1>Short links.<br><span>Big possibilities.</span></h1>
+  <p class="hero-copy">Turn long, messy URLs into clean links you’ll love to share. One place to create, manage and track them.</p>
+</section>
+
+<section class="shorten-card">
+  <div class="card-top"><div><span class="step">01</span><strong>Create a short link</strong></div><span class="secure">⌁ &nbsp; LINKS MADE SIMPLE</span></div>
+  <form action="{{ url_for('main.shorten') }}" method="post" class="shorten-form">
+    <label for="url">PASTE YOUR LONG URL</label>
+    <div class="input-row">
+      <span class="input-icon">↗</span>
+      <input id="url" name="url" type="url" placeholder="https://example.com/your/very/long/link..." required>
+      <button type="submit">Shorten URL <span>→</span></button>
+    </div>
+  </form>
+  {% if request.args.get('created') %}
+  <div class="created-result">
+    <div><small>YOUR NEW SHORT LINK</small><a id="created-link" href="{{ request.host_url }}{{ request.args.get('created') }}">{{ request.host_url }}{{ request.args.get('created') }}</a></div>
+    <button class="copy-btn" onclick="copyText(document.getElementById('created-link').href, this)">Copy link</button>
+  </div>
+  {% endif %}
+  <div class="card-foot"><span>✧ &nbsp; Free to use</span><span>↗ &nbsp; Fast redirects</span><span>◈ &nbsp; Track clicks</span></div>
+</section>
+
+<section class="stats">
+  <div class="stat"><div class="stat-icon purple">↗</div><div><strong>{{ links|length }}</strong><span>Recent links</span></div></div>
+  <div class="stat"><div class="stat-icon mint">◎</div><div><strong>{{ total_clicks }}</strong><span>Total clicks</span></div></div>
+  <div class="stat"><div class="stat-icon amber">◷</div><div><strong>Live</strong><span>Link tracking</span></div></div>
+</section>
+
+<section class="links-section" id="links">
+  <div class="section-heading"><div><div class="eyebrow">YOUR WORKSPACE</div><h2>Recent links</h2></div><span class="count">{{ links|length }} shown</span></div>
+  <div class="table-wrap">
+    <div class="table-head"><span>LINK</span><span>DESTINATION</span><span>CLICKS</span><span>CREATED</span><span></span></div>
+    {% for link in links %}
+    <div class="link-row">
+      <div class="short-cell"><span class="link-symbol">↗</span><a href="{{ request.host_url }}{{ link.code }}">{{ request.host }} / {{ link.code }}</a></div>
+      <div class="destination" title="{{ link.original_url }}">{{ link.original_url }}</div>
+      <div class="click-count">{{ link.clicks }}</div>
+      <div class="date">{{ link.created_at.strftime('%d %b %Y') }}</div>
+      <button class="icon-copy" aria-label="Copy short link" onclick="copyText('{{ request.host_url }}{{ link.code }}', this)">▢</button>
+    </div>
+    {% else %}
+    <div class="empty"><div class="empty-icon">↗</div><strong>Your first link starts here</strong><span>Paste a long URL above and we’ll make it short.</span></div>
+    {% endfor %}
+  </div>
+</section>
+<script>
+function copyText(value, button) {
+  navigator.clipboard.writeText(value).then(() => {
+    const old = button.textContent; button.textContent = "Copied!";
+    setTimeout(() => button.textContent = old, 1400);
+  }).catch(() => { button.textContent = "Copy failed"; });
+}
+</script>
+{% endblock %}
