@@ -19,3 +19,7 @@ steps:
   - script: |
       python -m compileall -q app run.py
     displayName: 'Check Python syntax'
+
+  - script: |
+      python -m pytest -v
+    displayName: 'Run application tests'
