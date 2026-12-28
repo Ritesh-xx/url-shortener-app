@@ -5,21 +5,61 @@ trigger:
 pool:
   vmImage: ubuntu-latest
 
-steps:
-  - task: UsePythonVersion@0
-    inputs:
-      versionSpec: '3.12'
-    displayName: 'Set up Python 3.12'
+stages:
 
-  - script: |
-      python -m pip install --upgrade pip
-      pip install -r requirements.txt
-    displayName: 'Install dependencies'
+# STAGE 1: DEPENDENCIES
+- stage: Dependencies
+  displayName: 'Install Dependencies'
+  jobs:
+  - job: InstallDependencies
+    displayName: 'Prepare Python Environment'
+    steps:
+    - task: UsePythonVersion@0
+      inputs:
+        versionSpec: '3.12'
+      displayName: 'Set up Python'
 
-  - script: |
-      python -m compileall -q app run.py
-    displayName: 'Check Python syntax'
+    - script: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+      displayName: 'Install Python packages'
 
-  - script: |
-      python -m pytest -v
-    displayName: 'Run application tests'
+
+# STAGE 2: BUILD
+- stage: Build
+  displayName: 'Build Application'
+  dependsOn: Dependencies
+  jobs:
+  - job: BuildApplication
+    displayName: 'Validate and Build'
+    steps:
+    - task: UsePythonVersion@0
+      inputs:
+        versionSpec: '3.12'
+
+    - script: |
+        python -m pip install -r requirements.txt
+        python -m compileall -q app run.py
+      displayName: 'Validate Python application'
+
+    - script: |
+        docker build -t linklite:$(Build.BuildId) .
+      displayName: 'Build Docker image'
+
+
+# STAGE 3: TEST
+- stage: Test
+  displayName: 'Test Application'
+  dependsOn: Build
+  jobs:
+  - job: TestApplication
+    displayName: 'Run Application Tests'
+    steps:
+    - task: UsePythonVersion@0
+      inputs:
+        versionSpec: '3.12'
+
+    - script: |
+        python -m pip install -r requirements.txt
+        python -m pytest -v
+      displayName: 'Run Pytest'
