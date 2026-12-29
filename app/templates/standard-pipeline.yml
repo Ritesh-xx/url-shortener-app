@@ -3,10 +3,7 @@ parameters:
   - name: pythonVersion
     type: string
     default: '3.12'
-
-pool:
-  vmImage: 'ubuntu-latest'
-
+    
 stages:
   - template: app/templates/stages/ci-stage.yml
     parameters:
