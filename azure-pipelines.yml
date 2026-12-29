@@ -63,3 +63,18 @@ stages:
         python -m pip install -r requirements.txt
         python -m pytest -v
       displayName: 'Run Pytest'
+
+- stage: Security
+  displayName: 'Security Scanning'
+  dependsOn: Test
+  jobs:
+    - job: SecurityScan
+      displayName: 'Scan Application'
+      steps:
+      - script: |
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
+        displayName: 'Install Trivy'
+
+      - script: |
+          trivy fs --scanners vuln,misconfig,secret --severity HIGH,CRITICAL --exit-code 0 .
+        displayName: 'Scan for Vulnerabilities'
