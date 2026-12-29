@@ -8,6 +8,9 @@ parameters:
     type: string
     default: 'stages/security-stage.yml'
 
+  - name: securityStage
+    type: string
+    default: Security
 
 stages:
   - template: stages/ci-stage.yml
@@ -15,3 +18,7 @@ stages:
       pythonVersion: ${{ parameters.pythonVersion }}
 
   - template: ${{ parameters.securityTemplate }}
+
+  - template: stages/docker-stage.yml
+    parameters:
+      securityStage: ${{ parameters.securityStage }}

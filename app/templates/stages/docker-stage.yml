@@ -1,8 +1,13 @@
 
+parameters:
+  - name: securityStage
+    type: string
+    default: Security
+
 stages:
   - stage: BuildAndPush
     displayName: 'Build and Push Docker Image'
-    dependsOn: Security
+    dependsOn: ${{ parameters.securityStage }}
 
     jobs:
       - job: DockerBuild
