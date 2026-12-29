@@ -1,13 +1,23 @@
 
+# trigger:
+#   - main
+
+# pool:
+#   vmImage: 'ubuntu-latest'
+
+# stages:
+#   - template: app/templates/stages/ci-stage.yml
+#     parameters:
+#       pythonVersion: '3.12'
+
+#   - template: app/templates/stages/security-stage.yml
+
+
 trigger:
   - main
 
-pool:
-  vmImage: 'ubuntu-latest'
+extends:
+  template: app/templates/standard-pipeline.yml
+  parameters:
+    pythonVersion: '3.12'
 
-stages:
-  - template: app/templates/stages/ci-stage.yml
-    parameters:
-      pythonVersion: '3.12'
-
-  - template: app/templates/stages/security-stage.yml
