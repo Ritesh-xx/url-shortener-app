@@ -4,9 +4,14 @@ parameters:
     type: string
     default: '3.12'
 
+  - name: securityTemplate
+    type: string
+    default: 'stages/security-stage.yml'
+
+
 stages:
   - template: stages/ci-stage.yml
     parameters:
       pythonVersion: ${{ parameters.pythonVersion }}
 
-  - template: stages/security-stage.yml
+  - template: ${{ parameters.securityTemplate }}
