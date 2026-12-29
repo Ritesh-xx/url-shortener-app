@@ -23,7 +23,7 @@ extends:
   template: app/templates/standard-pipeline.yml
   parameters:
     pythonVersion: '3.12'
-    securityTemplate: 'stages/security-stage.yml'
+    securityTemplate: 'stages/my-security.yml'
     securityStage: 'CustomSecurity'
 
 
