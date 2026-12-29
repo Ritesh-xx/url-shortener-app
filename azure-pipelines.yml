@@ -16,6 +16,9 @@
 trigger:
   - main
 
+pool:
+  vmImage: 'ubuntu-latest'
+
 extends:
   template: app/templates/standard-pipeline.yml
   parameters:
