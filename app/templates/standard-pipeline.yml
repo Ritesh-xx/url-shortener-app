@@ -3,10 +3,10 @@ parameters:
   - name: pythonVersion
     type: string
     default: '3.12'
-    
+
 stages:
-  - template: app/templates/stages/ci-stage.yml
+  - template: stages/ci-stage.yml
     parameters:
       pythonVersion: ${{ parameters.pythonVersion }}
 
-  - template: app/templates/stages/security-stage.yml
+  - template: stages/security-stage.yml
