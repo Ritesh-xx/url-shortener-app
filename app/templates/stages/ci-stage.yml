@@ -5,14 +5,18 @@ parameters:
     default: '3.12'
 
 stages:
-  - stage: Dependencies
-    displayName: 'Install Dependencies'
+  - stage: CI
+    displayName: 'Continuous Integration'
 
     jobs:
-      - job: InstallDependencies
-        displayName: 'Prepare Environment'
+      - job: BuildAndTest
+        displayName: 'Build and Test Application'
 
         steps:
           - template: ../steps/install-dependencies.yml
             parameters:
               pythonVersion: ${{ parameters.pythonVersion }}
+
+          - template: ../steps/build.yml
+
+          - template: ../steps/run-tests.yml

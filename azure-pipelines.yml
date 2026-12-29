@@ -6,28 +6,8 @@ pool:
   vmImage: 'ubuntu-latest'
 
 stages:
-  - template: app/templates/stages/dependencies-stage.yml
+  - template: app/templates/stages/ci-stage.yml
     parameters:
       pythonVersion: '3.12'
 
-  - template: app/templates/stages/build-stage.yml
-
-  - template: app/templates/stages/test-stage.yml
-
-  - stage: Security
-    displayName: 'Security Scanning'
-    dependsOn: Test
-
-    jobs:
-      - job: SecurityScan
-        displayName: 'Scan Application'
-
-        steps:
-          - script: |
-              curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
-            displayName: 'Install Trivy'
-
-          - script: |
-              trivy fs --scanners vuln,misconfig,secret --severity HIGH,CRITICAL --exit-code 0 .
-            displayName: 'Scan for Vulnerabilities'
-            workingDirectory: $(Build.SourcesDirectory)/app
+  - template: app/templates/stages/security-stage.yml

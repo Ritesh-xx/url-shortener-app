@@ -1,7 +1,7 @@
 
 steps:
   - script: |
-      pip install pytest
-      pytest -v app/tests/
+      python -m pytest -v app/tests/
     displayName: 'Run Automated Tests'
-
+    env:
+      PYTHONPATH: $(Build.SourcesDirectory)/app
