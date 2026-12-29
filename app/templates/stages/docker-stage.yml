@@ -1,0 +1,23 @@
+
+stages:
+  - stage: BuildAndPush
+    displayName: 'Build and Push Docker Image'
+    dependsOn: Security
+
+    jobs:
+      - job: DockerBuild
+        displayName: 'Build and Push to ACR'
+
+        steps:
+          - checkout: self
+
+          - task: Docker@2
+            displayName: 'Build and Push Image to ACR'
+            inputs:
+              command: buildAndPush
+              containerRegistry: 'acr-connection'
+              repository: 'urlshortener'
+              Dockerfile: '$(Build.SourcesDirectory)/Dockerfile'
+              buildContext: '$(Build.SourcesDirectory)'
+              tags: |
+                $(Build.BuildId)
