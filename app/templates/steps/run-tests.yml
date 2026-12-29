@@ -1,0 +1,6 @@
+
+steps:
+  - script: |
+      pip install pytest
+      pytest -v
+    displayName: 'Run Automated Tests'

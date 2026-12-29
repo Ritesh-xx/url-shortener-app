@@ -1,0 +1,15 @@
+
+stages:
+  - stage: Test
+    displayName: 'Run Tests'
+    dependsOn: Build
+
+    jobs:
+      - job: RunTests
+        displayName: 'Execute Pytest'
+
+        steps:
+          - script: |
+              pip install pytest
+              pytest -v
+            displayName: 'Run Automated Tests'

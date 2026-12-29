@@ -1,0 +1,16 @@
+
+stages:
+  - stage: Build
+    displayName: 'Build Application'
+    dependsOn: Dependencies
+
+    jobs:
+      - job: BuildApplication
+        displayName: 'Validate and Build'
+
+        steps:
+          - script: |
+              python --version
+              pip --version
+              python -m compileall .
+            displayName: 'Validate Python Application'

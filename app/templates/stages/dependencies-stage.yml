@@ -1,0 +1,18 @@
+
+parameters:
+  - name: pythonVersion
+    type: string
+    default: '3.12'
+
+stages:
+  - stage: Dependencies
+    displayName: 'Install Dependencies'
+
+    jobs:
+      - job: InstallDependencies
+        displayName: 'Prepare Environment'
+
+        steps:
+          - template: ../steps/install-dependencies.yml
+            parameters:
+              pythonVersion: ${{ parameters.pythonVersion }}
