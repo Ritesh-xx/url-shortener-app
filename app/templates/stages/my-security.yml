@@ -1,0 +1,20 @@
+
+stages:
+  - stage: CustomSecurity
+    displayName: 'Custom Python Security Scan'
+    dependsOn: CI
+
+    jobs:
+      - job: BanditScan
+        displayName: 'Scan Python Code with Bandit'
+
+        steps:
+          - checkout: self
+
+          - script: |
+              python -m pip install bandit
+            displayName: 'Install Bandit'
+
+          - script: |
+              bandit -r app/ -ll
+            displayName: 'Run Python Security Scan'
