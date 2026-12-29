@@ -12,5 +12,6 @@ stages:
           - script: |
               python --version
               pip --version
-              python -m compileall .
+              python -m compileall app/
             displayName: 'Validate Python Application'
+

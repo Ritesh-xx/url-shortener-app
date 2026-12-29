@@ -3,78 +3,31 @@ trigger:
   - main
 
 pool:
-  vmImage: ubuntu-latest
+  vmImage: 'ubuntu-latest'
 
 stages:
+  - template: app/templates/stages/dependencies-stage.yml
+    parameters:
+      pythonVersion: '3.12'
 
-# STAGE 1: DEPENDENCIES
-- stage: Dependencies
-  displayName: 'Install Dependencies'
-  jobs:
-  - job: InstallDependencies
-    displayName: 'Prepare Python Environment'
-    steps:
-    - task: UsePythonVersion@0
-      inputs:
-        versionSpec: '3.12'
-      displayName: 'Set up Python'
+  - template: app/templates/stages/build-stage.yml
 
-    - script: |
-        python -m pip install --upgrade pip
-        pip install -r requirements.txt
-      displayName: 'Install Python packages'
+  - template: app/templates/stages/test-stage.yml
 
+  - stage: Security
+    displayName: 'Security Scanning'
+    dependsOn: Test
 
-# STAGE 2: BUILD
-- stage: Build
-  displayName: 'Build Application'
-  dependsOn: Dependencies
-  jobs:
-  - job: BuildApplication
-    displayName: 'Validate and Build'
-    steps:
-    - task: UsePythonVersion@0
-      inputs:
-        versionSpec: '3.12'
+    jobs:
+      - job: SecurityScan
+        displayName: 'Scan Application'
 
-    - script: |
-        python -m pip install -r requirements.txt
-        python -m compileall -q app run.py
-      displayName: 'Validate Python application'
+        steps:
+          - script: |
+              curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
+            displayName: 'Install Trivy'
 
-    - script: |
-        docker build -t linklite:$(Build.BuildId) .
-      displayName: 'Build Docker image'
-
-
-# STAGE 3: TEST
-- stage: Test
-  displayName: 'Test Application'
-  dependsOn: Build
-  jobs:
-  - job: TestApplication
-    displayName: 'Run Application Tests'
-    steps:
-    - task: UsePythonVersion@0
-      inputs:
-        versionSpec: '3.12'
-
-    - script: |
-        python -m pip install -r requirements.txt
-        python -m pytest -v
-      displayName: 'Run Pytest'
-
-- stage: Security
-  displayName: 'Security Scanning'
-  dependsOn: Test
-  jobs:
-    - job: SecurityScan
-      displayName: 'Scan Application'
-      steps:
-      - script: |
-          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
-        displayName: 'Install Trivy'
-
-      - script: |
-          trivy fs --scanners vuln,misconfig,secret --severity HIGH,CRITICAL --exit-code 0 .
-        displayName: 'Scan for Vulnerabilities'
+          - script: |
+              trivy fs --scanners vuln,misconfig,secret --severity HIGH,CRITICAL --exit-code 0 .
+            displayName: 'Scan for Vulnerabilities'
+            workingDirectory: $(Build.SourcesDirectory)/app

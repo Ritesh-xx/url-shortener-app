@@ -9,7 +9,4 @@ stages:
         displayName: 'Execute Pytest'
 
         steps:
-          - script: |
-              pip install pytest
-              pytest -v
-            displayName: 'Run Automated Tests'
+          - template: ../steps/run-tests.yml
